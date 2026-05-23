@@ -79,6 +79,7 @@ if tests_enable_posix_io
     'test-fgets-eof',
     'test-fopen',
     'test-fread-fwrite',
+    'test-fwrite-fputc',
     'test-mktemp',
     'test-setvbuf',
     'test-tmpnam',

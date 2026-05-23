@@ -147,10 +147,20 @@ __bufio_put(char c, FILE *f)
         goto bail;
     }
 
+    /* Flush first if the buffer is already full. fwrite is allowed to
+     * exit with bf->len == bf->size (it bounds-checks at loop entry,
+     * not exit), so we must not blindly write into bf->buf[bf->size]. */
+    if (bf->len >= bf->size) {
+        if (__bufio_flush_locked(f) < 0) {
+            ret = _FDEV_ERR;
+            goto bail;
+        }
+    }
+
     bf->buf[bf->len++] = c;
 
-    /* flush if full, or if sending newline when linebuffered */
-    if (bf->len >= bf->size || (c == '\n' && (bf->bflags & __BLBF)))
+    /* flush on newline when linebuffered */
+    if (c == '\n' && (bf->bflags & __BLBF))
         if (__bufio_flush_locked(f) < 0)
             ret = _FDEV_ERR;
 
